@@ -262,6 +262,14 @@ def main():
         if c and vid not in no_ch:
             chs[vid] = c
 
+    got = {v["id"] for v in videos}
+    gone = [k for k in streams if k not in got]
+    if gone:
+        print(f"這次 YouTube 沒回傳的影片 {len(gone)} 支（時間軸不會更新）：{gone[:20]}")
+    nochap = [v["id"] for v in videos if v["id"] in streams and not chapters(v["snippet"].get("description"))]
+    print(f"API 回傳的說明欄裡沒有時間軸的影片：{len(nochap)} 支")
+    if "ElNvkAQuB0Q" in got:
+        print("檢查 ElNvkAQuB0Q 說明欄開頭：", repr(next(v for v in videos if v["id"] == "ElNvkAQuB0Q")["snippet"].get("description", "")[:120]))
     # 套用人工整理的資料
     for vid, cat in extra.get("shortCats", {}).items():
         if vid in shorts:
