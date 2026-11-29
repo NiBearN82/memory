@@ -758,8 +758,8 @@ function prep(){
     r.chapters=(D.chapters[id]||[]).map(([t,x])=>({t,x,n:norm(x)}));
     let songs=D.setlists[id]?D.setlists[id].map(s=>({t:s[0],s:s[1],a:s[2]})):null;
     if(!songs){
-      const note=r.chapters.filter(c=>/^[🎵🎶♪♫]/u.test(c.x));
-      if(note.length)songs=note.map(c=>{const x=c.x.replace(/^[🎵🎶♪♫]\s*/u,"");const m=x.match(/^《([^》]+)》\s*(.*)$/);return m?{t:c.t,s:m[1],a:m[2]}:{t:c.t,s:x,a:""}});
+      const note=r.chapters.filter(c=>/^(\[[^\]]*\]\s*)?[🎵🎶♪♫]/u.test(c.x));  // 「[Sit] 🎵《歌名》」這種前面有標籤的也算
+      if(note.length)songs=note.map(c=>{const x=c.x.replace(/^(\[[^\]]*\]\s*)?[🎵🎶♪♫]\s*/u,"");const m=x.match(/^《([^》]+)》\s*(.*)$/);return m?{t:c.t,s:m[1],a:m[2]}:{t:c.t,s:x,a:""}});
       const sl=songs?[]:r.chapters.filter(c=>/^歌回[①-⑳]/.test(c.x));
       if(songs){}
       else if(sl.length)songs=sl.map(c=>{const m=c.x.replace(/^歌回[①-⑳]：?/,"").split(/\s+-\s+/);return m.length>1?{t:c.t,s:m.slice(1).join(" - "),a:m[0]}:{t:c.t,s:m[0],a:""}});
@@ -827,7 +827,7 @@ const cleanDesc=t=>String(t||"").replace(/（([^（）]*)）/g,(m,x)=>DESC.test(
 const SONG_ALIAS={"愛嘎超過":["愛甲超過","向蕙玲"],"台北不是我尋找新方向的家":["尋找心方向／台北不是我的家","（《喜樂社區／蛻變》）"],"台北不是我尋找心方向的家":["尋找心方向／台北不是我的家","（《喜樂社區／蛻變》）"],"人生無畏":["人生無謂","（音樂劇《飲食男女》）"],"我們會以尼為榮":["我們會以尼為榮","（花木蘭）"],"我只在乎你":["時の流れに身をまかせ","鄧麗君"],"sosweet":["Love so sweet","嵐"],"ghostcity":["幽霊東京","Ayase"],"幽靈東京":["幽霊東京","Ayase"],"幽灵东京":["幽霊東京","Ayase"],"藍雨":["Rainy Blue","德永英明 / 張學友《藍雨》"],"いつも何度でも":["命運的名字","千與千尋主題曲"],"亜麻色の髪の乙女":["亞麻色頭髮的少女","島谷瞳"],"世界の秘密":["世界的秘密","Vaundy"],"千本桜":["千本櫻","初音未來"],"ありのままで":["Let It Go","冰雪奇緣"]};
 // 尼貝爾確認過的語種（唱什麼語言就標什麼，可以多個）
 const LANG_FIX={"rainyblue":["中文","日文"],"彼個所在":["中文","台語","粵語"],"蜚蜚":["粵語"],"碼頭姑娘":["中文"],"我要你愛":["中文"],"四月望雨":["台語"],"人生無謂":["中文"],"七彩的微風":["中文"],"命運的名字":["日文"],"亞麻色頭髮的少女":["日文"],"海市蜃樓":["日文"],"幽霊東京":["日文"],
- "reflection":["英文"],"partofyourworld":["英文"],"letitgo":["英文"],"doyouwanttobuildasnowman":["英文"],"forthefirsttimeinforever":["英文"],"loveisanopendoor":["英文"],"awholenewworld":["英文"],"underthesea":["英文"],"屋頂":["中文"],"愛甲超過":["台語"],"braveheart":["日文"],"grip":["日文"],"月光花":["日文"],"天体観測":["日文"],"夏天的風":["中文"],"plasticlove":["日文"],"bunnygirl":["日文"],"shero":["中文"],"lydia":["中文"],"holasolar":["韓文"],"sohot":["韓文"],"ditto":["韓文"],"supernatural":["日文"]};
+ "reflection":["英文"],"partofyourworld":["英文"],"letitgo":["英文"],"doyouwanttobuildasnowman":["英文"],"forthefirsttimeinforever":["英文"],"loveisanopendoor":["英文"],"awholenewworld":["英文"],"underthesea":["英文"],"屋頂":["中文"],"愛甲超過":["台語"],"8282":["韓文"],"orion":["日文"],"shallwetalk":["粵語"],"tohebe":["中文"],"dontcrydontcry":["中文"],"flyaway":["中文"],"glamoroussky":["日文"],"standbyme":["韓文"],"雙人枕頭":["台語"],"風真透":["台語"],"我走後":["台語"],"保庇":["台語"],"braveheart":["日文"],"grip":["日文"],"月光花":["日文"],"天体観測":["日文"],"夏天的風":["中文"],"plasticlove":["日文"],"bunnygirl":["日文"],"shero":["中文"],"lydia":["中文"],"holasolar":["韓文"],"sohot":["韓文"],"ditto":["韓文"],"supernatural":["日文"]};
 const LANG_TW=/^(傷心酒店|歡喜就好|查某囡仔|落雨聲|舞女|愛情恰恰|阿嬤的話|放我去飛|花若離枝|四月望雨|萬千花蕊慈母悲哀|世界恬靜落來的時)$/;
 const LANG_JA=/^(祝福|群青|本能|炎|未来予想図II|世界的秘密|亞麻色頭髮的少女|千本櫻|海市蜃樓|打上花火|少女S|命運的名字|春日影|紅蓮華|殘響散歌|Love so sweet|so sweet|Happiness|A·RA·SHI|Everything|RAIN|LA·LA·LA LOVE SONG|U\.S\.A\.|sister's noise|God knows\.\.\.|Snow halation|SAKURA|YELL|Rainy Blue|倍倍Fight！)$/i;
 const LANG_KO=/^(BUUUU|Oh!)$/;
