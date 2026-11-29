@@ -225,6 +225,8 @@ def main():
         return
     data = json.load(open(DATA, encoding="utf-8"))
     extra = json.load(open(EXTRA, encoding="utf-8"))
+    # 先記下原本的資料，最後比對有沒有變（舊影片補上時間軸也算變動）
+    before = json.dumps({k: v for k, v in data.items() if k != "updated"}, ensure_ascii=False, sort_keys=True)
     hide = set(extra.get("hide", []))
     no_ch = set(extra.get("noChapters", []))
 
@@ -287,7 +289,6 @@ def main():
             if t:
                 news[s[1]] = t
 
-    before = json.dumps({k: v for k, v in data.items() if k != "updated"}, ensure_ascii=False, sort_keys=True)
     # 新的在前；同一天的直播維持原本順序，新抓到的排最前面
     data["streams"] = sorted(streams.values(), key=lambda s: (s[0], -order.get(s[1], -1)), reverse=True)
     data["shorts"] = sorted(shorts.values(), key=lambda s: s[0], reverse=True)
