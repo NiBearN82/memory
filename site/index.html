@@ -608,6 +608,9 @@ button.cd,.cd{text-shadow:none}button.cd{box-shadow:none;border:1px solid #d6ccb
 .controls{position:fixed;top:0;left:0;right:0;z-index:30}
 body:not([data-sec="home"]){padding-top:var(--ctrl,164px)}
 
+.hvisit{margin:22px 0 0;color:#FFF3D6;font-size:15px;letter-spacing:.04em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.hvisit b{color:#51A8DD;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.45em;font-weight:700;padding:0 .12em}
+@media(max-width:480px){.hvisit{font-size:13px;margin-top:16px}}
 .hlinks{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:34px;max-width:1040px}
 .hlink{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 10px;border-radius:999px;background:rgba(18,20,30,.72);border:1px solid rgba(255,243,214,.35);color:#FFF3D6;text-decoration:none;font-weight:700;font-size:15px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .2s,background .2s}
 .hlink i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFF3D6;color:#1A1B22;font-size:14px}
@@ -1133,10 +1136,11 @@ function viewHome(){
         <span class="drip" aria-hidden="true"></span>
         <img class="dhani" src="${HANI(s.h)}" alt="" loading="eager">
         <span class="dt">${s.t}</span><span class="den">${s.en}</span><span class="dd">${s.d}</span><span class="dn">${cnt[s.k]}</span></a>`).join("")}</div>
+      <p class="hvisit" id="hvisit" aria-live="polite" hidden></p>
       <nav class="hlinks" aria-label="尼貝爾的頻道與社群">${LINKS.filter(l=>l[2]).map(([i,t,u,c])=>`<a class="hlink ${c}" href="${u}" target="_blank" rel="noopener"><i aria-hidden="true">${i}</i>${t}</a>`).join("")}</nav>
     </div>
     <img class="float f1" src="${HANI("round-soft")}" alt="" aria-hidden="true"><img class="float f2" src="${HANI("swirl")}" alt="" aria-hidden="true"><img class="float f3" src="${HANI("melt")}" alt="" aria-hidden="true">
-  </section>`}
+  </section>${(setTimeout(paintVisit),"")}`}
 
 /* ---------- 新聞：報紙攤 ---------- */
 const CH_SKIP=/^(開場|開台|結尾|晚安|下播|片尾|片頭|雜談|閒聊|OP|ED|待機|預告|下週|下周|本週直播表|感謝|打招呼|聊天室)/;
@@ -1269,6 +1273,17 @@ function sendVote(k,t,btn){let last=0;try{last=+localStorage.getItem(`vote:${k}:
   fetch(VOTE_URL,{method:"POST",body:JSON.stringify({k,t})}).then(r=>r.json()).then(o=>{if(o&&typeof o==="object"&&!o.error){VOTES=o;paintVotes()}}).catch(()=>{})}
 function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2200)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-vote]");if(!b)return;e.preventDefault();e.stopPropagation();const w=b.closest("[data-vk]");if(w)sendVote(w.dataset.vk,b.dataset.vote,b)},true);
+/* 首頁來訪人次：同一台裝置一天只算一次，當天再來會顯示同一個號碼 */
+let VISIT=null;
+const tpeDate=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+async function loadVisit(){if(!VOTE_URL)return;const d=tpeDate();let mine=null;try{mine=JSON.parse(localStorage.getItem("visit")||"null")}catch(e){}
+  const isNew=!mine||mine.d!==d||!mine.me;
+  try{const o=await (await fetch(VOTE_URL+"?v=visit&n="+(isNew?1:0))).json();if(!o||typeof o.total!=="number")return;
+    const me=isNew?o.today:mine.me;if(isNew){try{localStorage.setItem("visit",JSON.stringify({d,me}))}catch(e){}}
+    VISIT={me,total:o.total};paintVisit()}catch(e){}}
+function paintVisit(){const el=document.getElementById("hvisit");if(!el||!VISIT)return;
+  el.innerHTML=`你是今天來訪的第 <b>${VISIT.me.toLocaleString()}</b> 位哈尼，總共有 <b>${VISIT.total.toLocaleString()}</b> 位哈尼來到直播紀錄館`;el.hidden=false}
+loadVisit();
 if(VOTE_URL){loadVotes();setInterval(()=>{if(!document.hidden&&(state.sec==="songs"||state.sec==="live"))loadVotes()},30000)}
 
 /* 音樂劇：一部劇一張傳單 */

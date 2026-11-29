@@ -8,11 +8,40 @@
  * 4. 複製「網頁應用程式網址」（https://script.google.com/macros/s/.../exec）
  *    貼到 site/index.html 的 VOTE_URL
  * 票數會記在試算表的「votes」工作表：A 欄歌曲代號、B 欄安可、C 欄復仇。
+ * 來訪人次記在「visits」工作表：第一列是總人次，之後每列是一天（日期、當天人次）。
+ * 更新這個檔案後：部署 → 管理部署作業 → 鉛筆圖示 → 版本選「新版本」→ 部署（網址不會變）。
  */
 const SHEET = 'votes';
 
-function doGet() {
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.v === 'visit') return out(visit(p.n === '1'));
   return out(read());
+}
+
+// 來訪人次：n=1 代表這位哈尼今天第一次來，人次加一；n=0 只讀數字
+function visit(add) {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName('visits') || ss.insertSheet('visits');
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    if (!sh.getLastRow()) sh.appendRow(['total', 0]);
+    const last = sh.getLastRow();
+    let row = 0;
+    if (last >= 2) {
+      const d = sh.getRange(last, 1).getDisplayValue();
+      if (d === today) row = last;
+    }
+    if (!row) { sh.appendRow([today, 0]); row = sh.getLastRow(); sh.getRange(row, 1).setNumberFormat('@').setValue(today); }
+    const totalCell = sh.getRange(1, 2), dayCell = sh.getRange(row, 2);
+    let total = Number(totalCell.getValue()) || 0, day = Number(dayCell.getValue()) || 0;
+    if (add) { total += 1; day += 1; totalCell.setValue(total); dayCell.setValue(day); }
+    return { date: today, today: day, total: total };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doPost(e) {
