@@ -849,7 +849,7 @@ function buildLibrary(){
   D.books.forEach(([id,title,author])=>{const r=byId[id];if(!r)return;const k=bookKey(title);if(!bm.has(k))bm.set(k,{k,title:title.replace(/（[^）]*）/g,""),author:"",eps:[],cover:(D.covers||{})[k]||"",pinned:!!(D.covers||{})[k]});const b=bm.get(k);if(author&&!b.author)b.author=author;if(!b.eps.includes(r))b.eps.push(r)});
   BOOKS=[...bm.values()].map(b=>(b.eps.sort((x,y)=>y.date.localeCompare(x.date)),b.last=b.eps[0].date,b.live=b.eps.some(r=>r.live),b.pod=b.eps.some(r=>!r.live),b.hay=norm(b.title+b.author),b)).sort((x,y)=>y.last.localeCompare(x.last));
   const rm=new Map();
-  S.forEach(r=>(r.songs||[]).forEach(s=>{const raw=String(s.s).trim();if(!raw||/^(OP|ED|開場|晚安)$/.test(raw))return;let k=songKey(raw);if(!k)return;if(SONG_ALIAS[k])k=songKey(SONG_ALIAS[k][0]);
+  S.forEach(r=>(r.songs||[]).forEach(s=>{const raw=String(s.s).trim();if(!raw||/^(OP|ED|開場|晚安)$/.test(raw))return;let k=recKey(raw,s.a);if(!k)return;
     if(!rm.has(k))rm.set(k,{k,titles:{},artists:{},perf:[]});const x=rm.get(k);const tt=raw.replace(/（(中斷|日文版|結果.*?)）/g,"").trim();x.titles[tt]=(x.titles[tt]||0)+1;if(s.a)x.artists[s.a]=(x.artists[s.a]||0)+1;x.perf.push({r,t:s.t})}));
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
   window.__lib=()=>({BOOKS,RECS});RECS=[...rm.values()].map(x=>{x.title=top(x.titles);x.artist=top(x.artists);const cn=Object.values(SONG_ALIAS).find(v=>songKey(v[0])===x.k);if(cn){x.title=cn[0];if(cn[1])x.artist=cn[1]}x.title=cleanDesc(x.title);x.artist=cleanDesc(x.artist);x.perf.sort((a,b)=>b.r.date.localeCompare(a.r.date));x.n=x.perf.length;x.last=x.perf[0].r.date;x.langs=langOf(x.title,x.artist);x.lang=x.langs.join("・");const rc=Object.entries(D.recCovers||{}).find(([n])=>songKey(n)===x.k);x.cover=rc?rc[1]:"";x.pinned=!!rc;x.hay=norm(x.title+x.artist);return x});
@@ -908,7 +908,7 @@ function openRecord(k,auto){
   openMulti(`<button class="close" id="close" aria-label="關閉">×</button><div class="mhead"><span class="mcov sq"><span class="mvinyl" aria-hidden="true"></span>${sleeve(x)}</span><div><p class="eb2">${esc(x.lang)}・唱過 ${x.n} 次</p><h2 id="ptitle">${esc(x.title)}</h2>${x.artist?`<p class="note">原唱：${esc(x.artist)}</p>`:""}<p class="note">點下面任一次，就從這首歌開始播</p>${voteBtns(x.k)}</div></div>${PHOLD}<div class="pbody">${x.perf.map(p=>`<div class="ep"><a class="eprow" ${tlink(p.r.id,p.t)}>${th("v",p.r.id)}<span><small>${esc(p.r.date.replaceAll("-","."))}・從 ${esc(p.t)} 開始</small><b>${esc(p.r.title)}</b></span></a><button class="epch" data-open="${esc(p.r.id)}">整場歌單 →</button></div>`).join("")}</div>`);animSheet("rec");if(auto&&x.perf[0])play(x.perf[0].r.id,secs(x.perf[0].t))}
 
 function card(r){const b=cardBtn(r);if(!r.songs)return b;
-  return `<div class="cardw">${b}<details class="setl"${state.openSets?" open":""}><summary>♪ 這場唱了 ${r.songs.length} 首</summary><ol>${r.songs.map(s=>`<li><a class="sl" ${tlink(r.id,s.t)}><time>${esc(s.t)}</time><span>${hl(s.s,state.q)}${s.a?`<small>${hl(s.a,state.q)}</small>`:""}</span></a>${voteBtns(recKey(s.s),1)}</li>`).join("")}</ol></details></div>`}
+  return `<div class="cardw">${b}<details class="setl"${state.openSets?" open":""}><summary>♪ 這場唱了 ${r.songs.length} 首</summary><ol>${r.songs.map(s=>`<li><a class="sl" ${tlink(r.id,s.t)}><time>${esc(s.t)}</time><span>${hl(s.s,state.q)}${s.a?`<small>${hl(s.a,state.q)}</small>`:""}</span></a>${voteBtns(recKey(s.s,s.a),1)}</li>`).join("")}</ol></details></div>`}
 function cardBtn(r){
   const hits=chapHits(r).length;
   const tag=r.cats.includes("member")?`<span class="badge mem">會員限定</span>`:`<span class="badge cat">${esc(CN[r.cats[0]])}</span>`;
@@ -1105,7 +1105,7 @@ const BOOK_CATS=[
 const bookCat=b=>(BOOK_CATS.find(c=>c[4].some(w=>b.title.includes(w)))||["other"])[0];
 const BCN=Object.fromEntries(BOOK_CATS.map(c=>[c[0],c]));
 const MUSICAL=/^(尋找心方向／台北不是我的家|台北不是我尋找新方向的家|台北不是我尋找心方向的家|喜歡你|柏林的雪|我非我願|七點二十分的反省|畫你的模樣|人生無謂|四月望雨|世界恬靜落來的時|我要走向你|但是夢只會更遠|翻譯的女人|有時候愛|被雨傷透|On My Own)$/;
-const isMus=x=>MUSICAL.test(x.title);
+const isMus=x=>x.k.endsWith("@musical")||(MUSICAL.test(x.title)&&!MUS_SHARED.has(x.k));
 const LANG_ORDER=["中文","台語","日文","韓文","英文","粵語","其他"];
 
 function goSec(h){if(location.hash==="#"+h)route();else location.hash=h}
@@ -1250,7 +1250,9 @@ function viewJukebox(){
 const VOTE_URL="https://script.google.com/macros/s/AKfycbw7UWLUN2qOY2FPrt5cu_fRb_PSNJbfAL5hWHa09_b0F4DcAnh_uH3Slape3FhhzuHA/exec";   // 部署 Apps Script 後，把網址貼在這裡
 const VOTE_GAP=12*3600*1000;  // 同一首歌、同一個按鍵，12 小時內只算一次
 let VOTES={};
-const recKey=raw=>{let k=songKey(String(raw).trim());if(SONG_ALIAS[k])k=songKey(SONG_ALIAS[k][0]);return k};
+// 歌名和流行歌撞名的音樂劇曲目：歌手欄有《劇名》時另外分開（例：《Daylight》的〈喜歡你〉≠ 陳潔儀〈喜歡你〉）
+const MUS_SHARED=new Set(["喜歡你"]);
+function recKey(raw,a){let k=songKey(String(raw).trim());if(SONG_ALIAS[k])k=songKey(SONG_ALIAS[k][0]);if(MUS_SHARED.has(k)&&/《[^》]+》/.test(a||""))k+="@musical";return k}
 function voteBtns(k,small){if(!VOTE_URL||!k)return"";const v=VOTES[k]||[0,0];
   return `<span class="votes${small?" sm":""}" data-vk="${esc(k)}"><button type="button" class="vb enc" data-vote="e" title="想再聽一次（安可）">👏 <i>安可</i> <b>${v[0]}</b></button><button type="button" class="vb rev" data-vote="r" title="上次沒唱好，想看再挑戰（復仇）">⚔️ <i>復仇</i> <b>${v[1]}</b></button></span>`}
 function paintVotes(){document.querySelectorAll(".votes[data-vk]").forEach(el=>{const v=VOTES[el.dataset.vk]||[0,0];const b=el.querySelectorAll("b");if(b[0])b[0].textContent=v[0];if(b[1])b[1].textContent=v[1]});
