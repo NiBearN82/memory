@@ -42,6 +42,8 @@ jobs:
               sleep 5
             done
           fi
+      - name: 封面縮圖（唱片牆用，手機比較不吃記憶體）
+        run: python scripts/thumbs.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

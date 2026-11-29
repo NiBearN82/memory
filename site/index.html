@@ -571,7 +571,7 @@ button.cd,.cd{text-shadow:none}button.cd{box-shadow:none;border:1px solid #d6ccb
 .cf.peek .cfdisc{transform:translateY(-58%) rotate(40deg);box-shadow:0 0 0 2px #C8A55A,0 8px 20px rgba(0,0,0,.7)}
 .cf.peek::after{content:"▶ 再按一次播放";position:absolute;left:0;right:0;width:max-content;margin:0 auto;bottom:12px;z-index:5;white-space:nowrap;background:#F2A7B5;color:#3A1520;font-weight:900;font-size:14px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 0 #b06f7d;animation:nudge 1.6s ease-in-out infinite}
 .flow{height:330px}.cf{top:80px}.cfcap{margin-top:-14px;position:relative;z-index:2}
-@media(max-width:560px){.flow{height:250px}.cf{top:64px}.cfcap{margin-top:-10px}}
+@media(max-width:560px){.flow{height:250px}.cf{top:64px;-webkit-box-reflect:none}.cfcap{margin-top:-10px}}
 .mini .minivid{max-height:420px;transition:max-height .45s cubic-bezier(.3,.8,.3,1)}
 .mini.min .minivid{height:auto;aspect-ratio:16/9;max-height:0;overflow:hidden}
 .mini{transition:width .4s cubic-bezier(.3,.8,.3,1)}
@@ -864,7 +864,9 @@ function bookCover(b,big){
   if(!b.cover)return fb;
   const src=/^https?:/.test(b.cover)?b.cover.replace(/&zoom=\d/,"&zoom=1")+(b.cover.includes("fife=")?"":"&fife=w"+(big?600:300)):b.cover;
   return `<img class="bimg" src="${esc(src)}" alt="《${esc(b.title)}》封面" loading="lazy" decoding="async" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.fb))" data-fb="${esc(fb)}">`}
-function sleeve(x){if(x.cover)return `<span class="sleeve rcover"><img class="th" src="${esc(x.cover)}" alt="${esc(x.title)} 封面" loading="lazy" decoding="async"></span>`;const a=art(x.k),h=hash(x.k),pos=["50%","30%","70%","40%","60%"][h%5];return `<span class="sleeve tsleeve" style="--bg:${a.bg};--ac:${a.ac};color:${a.fg}">${th("v",x.perf[0].r.id).replace('class="th"',`class="th" style="object-position:${pos} 35%"`)}<span class="smark">✦ Nibel Live</span><span class="stitle">${esc(x.title)}</span>${x.artist?`<span class="sart">${esc(x.artist)}</span>`:""}</span>`}
+// 唱片牆用縮圖（covers/_t/…，部署時產生），找不到就退回原圖
+const thumbOf=c=>/^covers\/(?!_t\/)/.test(c)?"covers/_t/"+c.slice(7).replace(/\.(png|webp|jpeg)$/i,".jpg"):c;
+function sleeve(x){if(x.cover)return `<span class="sleeve rcover"><img class="th" src="${esc(thumbOf(x.cover))}" data-full="${esc(x.cover)}" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt="${esc(x.title)} 封面" loading="lazy" decoding="async"></span>`;const a=art(x.k),h=hash(x.k),pos=["50%","30%","70%","40%","60%"][h%5];return `<span class="sleeve tsleeve" style="--bg:${a.bg};--ac:${a.ac};color:${a.fg}">${th("v",x.perf[0].r.id).replace('class="th"',`class="th" style="object-position:${pos} 35%"`)}<span class="smark">✦ Nibel Live</span><span class="stitle">${esc(x.title)}</span>${x.artist?`<span class="sart">${esc(x.artist)}</span>`:""}</span>`}
 
 function viewShelf(){
   const q=qn(),base=BOOKS.filter(b=>!q||b.hay.includes(q)),list=base.filter(b=>!state.btype||(state.btype==="live"?b.live:b.pod));
@@ -1365,6 +1367,8 @@ function pickCf(el,go){
   miniPlay(x);setJuke(x.k,el);
   const w=document.querySelector(".jbwrap");if(w)scrollTo({top:w.getBoundingClientRect().top+scrollY-(document.querySelector(".controls")?.offsetHeight||0)-20,behavior:"smooth"});
   setTimeout(()=>document.querySelector(".jbpc")?.classList.add("on"),900)}
+/* 唱片牆只畫中間附近幾張，手機更少；離太遠的直接不畫，避免 iPhone 記憶體不足整頁當掉 */
+const FLOW_R=matchMedia("(max-width:560px)").matches?4:8;
 function initFlows(){watchTT();miniPrep();
   document.querySelectorAll(".flow").forEach(f=>{
     const lang=f.dataset.lang,items=[...f.querySelectorAll(".cf")],cap=f.parentElement.querySelector(".cfcap");
@@ -1373,7 +1377,7 @@ function initFlows(){watchTT();miniPrep();
     const lay=()=>{const w=W();items.forEach((el,i)=>{const o=i-idx,a=Math.abs(o),s=Math.sign(o);
         const x=o===0?0:s*(w*.72+(a-1)*w*.26);
         el.style.transform=`translateX(calc(-50% + ${x}px)) translateZ(${o===0?60:-120}px) rotateY(${o===0?0:-s*68}deg)`;
-        el.style.zIndex=String(200-a);el.style.opacity=a>9?"0":"1";el.style.pointerEvents=a>9?"none":"";
+        el.style.zIndex=String(200-a);el.style.display=a>FLOW_R?"none":"";
         el.classList.toggle("mid",o===0);if(o!==0)el.classList.remove("peek");el.setAttribute("aria-selected",String(o===0))});
       const x=RECS.find(y=>y.k===items[idx]?.dataset.cf);if(cap&&x)cap.innerHTML=`<b>${esc(x.title)}</b><small>${idx+1} / ${items.length}</small>`;flowIdx[lang]=idx};
     const go=n=>{idx=Math.max(0,Math.min(items.length-1,n));lay()};
