@@ -3,6 +3,11 @@
   "channelHandle": "@尼貝爾Nibel",
   "books": [
     [
+      "6-AqiTFghcg",
+      "張開的手",
+      "比約恩．納提科．林德布勞、卡洛琳．班克勒"
+    ],
+    [
       "gIa4MA4VOcg",
       "昭和感性：昭和100年特別編集",
       "有理編輯部"
@@ -802,7 +807,8 @@
     "高功能倖存者": "covers/books/m-0449ce8d4b.jpg",
     "日本中學道德教科書": "covers/books/u-28730a3cf8.jpg",
     "BLPT耽美日語聽解對策": "covers/books/blpt-listening.jpg",
-    "不能說的真相": "covers/books/bu-neng-shuo-de-zhen-xiang.jpg"
+    "不能說的真相": "covers/books/bu-neng-shuo-de-zhen-xiang.jpg",
+    "張開的手": "covers/books/zhang-kai-de-shou.jpg"
   },
   "recordCovers": {
     "夜に駆ける": "covers/records/yoru-ni-kakeru.jpg",
