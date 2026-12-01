@@ -94,7 +94,7 @@ def auto_book(title):
     return m.group(1).strip(), author
 
 
-PODCAST = re.compile(r"要不要聽聽尼在說什麼|^S\d+EP\d+|^EP\d+")
+PODCAST = re.compile(r"要不要聽聽尼在說什麼|^S\d+\s*EP\s*\d+|^EP\s*\d+", re.I)
 
 
 def auto_topic(title):

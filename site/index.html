@@ -726,7 +726,7 @@ CATS.splice(CATS.length-1,0,["cover","翻唱・原創曲",/$^/],["work","配音�
 const COVER=/cover|歌ってみた|翻唱|原創曲|original song/i;
 const CN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
 const isLive=t=>/^\s*【[^】]*#/.test(t)||/繪畫接力大賽/.test(t);
-const isPod=t=>/要不要聽聽尼在說什麼|^S\d+EP\d+|^EP\d+/.test(t);
+const isPod=t=>/要不要聽聽尼在說什麼|^S\d+\s*EP\s*\d+|^EP\s*\d+/i.test(t);
 const SC={clip:"直播精華",song:"翻唱・歌曲",topic:"議題短講"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clean=t=>t.replace(/^【[^】]*】\s*/,"").replace(/^【[^】]*】\s*/,"").replace(/\s*🎭.*$/u,"").replace(/【CC字幕】/g,"").replace(/[\u200b\u202a-\u202e]/g,"").replace(/\s*@\S+/g,"").replace(/\s*#(連動|初見歡迎|初見歓迎|降落歡迎|歡迎降落|新人vtuber|vtuber|新書推薦|2026尼誕祭勒)(?=\s|$)/gi,"").trim();
@@ -1098,7 +1098,7 @@ const BOOK_CATS=[
   ["psy","心理學","Psychology","round-soft",["我的痛苦有名字嗎","戀愛腦依戀障礙","你愛自己的方式","高功能倖存者","長女病","不是妳想太多","母親像月亮一樣","家鎖","謠言心理學","為了這個家"]],
   ["self","心靈勵志","Self-help","swirl",["張開的手","隨他們去","人生只有兩件事","你的人生，他們六個說了算","擁抱人生10大無解","別再騙自己","世界盡頭的咖啡館","今天，我想休息一下","我想把這個世界讀給你聽"]],
   ["talk","溝通人際","Communication","dango",["說話太","頭腦好的人說話前思考的事","雑談力","雜談力","謝罪的藝術"]],
-  ["biz","商業理財","Business & Money","cube",["底層邏輯","反脆弱","小狗錢錢","經濟學關鍵字","為什麼我們這樣生活","高效偷懶","你該管理的是能量"]],
+  ["biz","商業理財","Business & Money","cube",["阿甘投資法","底層邏輯","反脆弱","小狗錢錢","經濟學關鍵字","為什麼我們這樣生活","高效偷懶","你該管理的是能量"]],
   ["learn","學習方法","Learning","square-soft",["費曼學習法","如何閱讀一本書","邏輯思考題"]],
   ["phil","哲學思想","Philosophy","round",["移動的批判","正是時候讀康德","死亡否認","日本美學"]],
   ["soc","社會時事","Society","melt",["不能說的真相","共識的終結","旁觀他人的痛苦","好人怎麼會幹壞事","失控的焦慮世代","東京防災","日本中學道德教科書"]],
