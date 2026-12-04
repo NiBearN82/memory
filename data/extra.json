@@ -3,6 +3,11 @@
   "channelHandle": "@尼貝爾Nibel",
   "books": [
     [
+      "nzt1mUVZyn4",
+      "正常的迷思",
+      "嘉柏．麥特、丹尼爾．麥特"
+    ],
+    [
       "2uOgGFMhu9M",
       "阿甘投資法：執行篇",
       "闕又上"
@@ -814,7 +819,8 @@
     "BLPT耽美日語聽解對策": "covers/books/blpt-listening.jpg",
     "不能說的真相": "covers/books/bu-neng-shuo-de-zhen-xiang.jpg",
     "張開的手": "covers/books/zhang-kai-de-shou.jpg",
-    "阿甘投資法：執行篇": "covers/books/agan-zhixing.jpg"
+    "阿甘投資法：執行篇": "covers/books/agan-zhixing.jpg",
+    "正常的迷思": "covers/books/zheng-chang-de-mi-si.jpg"
   },
   "recordCovers": {
     "夜に駆ける": "covers/records/yoru-ni-kakeru.jpg",
