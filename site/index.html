@@ -1244,7 +1244,7 @@ function viewJukebox(){
   return `<div class="jbwrap">
     <div class="jukebox" id="jukebox" aria-live="polite">${jukeInner()}</div>
     <div class="jbside"><p class="eyebrow">Jukebox · 歌曲</p><h2>尼貝爾點唱機</h2><p class="sub">${base.length} 首歌、唱過 ${base.reduce((a,x)=>a+x.n,0)} 次。下面的唱片按語種分成好幾疊，左右滑動挑一張，點一張唱片會從封套裡抽出來，再按一次就放上唱盤播放</p>
-      ${VOTE_URL?`<div class="vrank"><p class="vrt">🔥 觀眾點播榜 <small>即時更新</small></p><div id="voterank">${voteRank()}</div></div>`:""}<div class="jbjump">${stacks.map(([l,a])=>`<a href="#flow-${esc(l)}" data-flowjump="${esc(l)}">${esc(l)} <small>${a.length}</small></a>`).join("")}</div>
+      ${VOTE_URL?`<div class="vrank"><p class="vrt">🔥 觀眾點播榜 <small>每小時更新</small></p><div id="voterank">${voteRank()}</div></div>`:""}<div class="jbjump">${stacks.map(([l,a])=>`<a href="#flow-${esc(l)}" data-flowjump="${esc(l)}">${esc(l)} <small>${a.length}</small></a>`).join("")}</div>
       <div class="ttwrap"><div class="bigtt" aria-hidden="true"><div class="btt3d"><div class="btop"><span class="bplat"></span><span class="bdisc" id="bdisc">${juke?`<span class="blabel">${sleeve(juke)}</span>`:""}</span><span class="bspindle"></span><span class="barm" id="barm"><i></i></span><span class="bknob k1"></span><span class="bknob k2"></span></div><div class="bfront"><span class="bled"></span><span class="bbrand">NIBEL ✦ HI-FI</span></div></div><div class="bshadow"></div></div><div class="mini" id="mini" hidden><div class="minibar"><span class="mtitle" id="mtitle"></span><button class="mbtn mexp" id="mexp" aria-label="打開這首歌的介紹頁" title="打開這首歌的介紹頁">↗</button><button class="mbtn" id="mmin" aria-label="縮小影片">–</button><button class="mbtn" id="mtoggle" aria-label="暫停">❚❚</button><button class="mbtn" id="mstop" aria-label="關閉">✕</button></div><div class="minivid"><div id="miniyt"></div></div></div></div></div></div>
     ${stacks.map(([l,a])=>l==="音樂劇"?flyersHTML(a):`<section class="stack" id="flow-${esc(l)}"><h3 class="sect">${esc(l)} <span>${a.length} 張</span></h3>
       <div class="flow" data-lang="${esc(l)}" tabindex="0" role="listbox" aria-label="${esc(l)}唱片，左右鍵切換，Enter 放進點唱機">
@@ -1289,7 +1289,7 @@ async function loadVisit(){if(!VOTE_URL)return;const d=tpeDate();let mine=null;t
 function paintVisit(){const el=document.getElementById("hvisit");if(!el||!VISIT)return;
   el.innerHTML=`你是今天來訪的第 <b>${VISIT.me.toLocaleString()}</b> 位哈尼，總共有 <b>${VISIT.total.toLocaleString()}</b> 位哈尼來到直播紀錄館`;el.hidden=false}
 loadVisit();
-if(VOTE_URL){loadVotes();setInterval(()=>{if(!document.hidden&&(state.sec==="songs"||state.sec==="live"))loadVotes()},30000)}
+if(VOTE_URL){loadVotes();setInterval(()=>{if(!document.hidden&&(state.sec==="songs"||state.sec==="live"))loadVotes()},3600000)}
 
 /* 音樂劇：一部劇一張傳單 */
 const SHOW_INTRO={
