@@ -585,6 +585,14 @@ button.cd,.cd{text-shadow:none}button.cd{box-shadow:none;border:1px solid #d6ccb
 .bisrc{display:block;margin-top:6px;color:#8b8f9c;font-size:11px}
 .mexp{background:#E9B872!important;font-size:16px!important}
 
+/* 桌機：日曆框不超出視窗，矮螢幕自動縮小、必要時框內捲動（最下面一週也點得到） */
+@media(min-width:901px){
+ .ndate{max-height:calc(100vh - var(--ctrl,72px) - 40px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+@media(min-width:901px) and (max-height:880px){
+ .ndate{padding:14px 18px 12px}.ndtop .ndbig{font-size:clamp(40px,4.2vw,58px)}.ndtop .ndhead{margin-top:4px;font-size:14px}
+ .cal{margin-top:10px;padding-top:10px}.calgrid{gap:2px}button.cd,.cd{aspect-ratio:auto;height:clamp(26px,4.2vh,36px)}.calnote{margin-top:6px}
+}
 /* 手機版報紙攤：日曆收成底部小條，點「選日期」才展開；去掉毛玻璃與報紙堆疊讓捲動順暢 */
 .calbtn{display:none}
 @media(max-width:900px){
@@ -1097,12 +1105,12 @@ const SECS=[
 /* 書櫃分類：參考博客來、誠品、金石堂的大類 */
 const BOOK_CATS=[
   ["psy","心理學","Psychology","round-soft",["正常的迷思","我的痛苦有名字嗎","戀愛腦依戀障礙","你愛自己的方式","高功能倖存者","長女病","不是妳想太多","母親像月亮一樣","家鎖","謠言心理學","為了這個家"]],
-  ["self","心靈勵志","Self-help","swirl",["張開的手","隨他們去","人生只有兩件事","你的人生，他們六個說了算","擁抱人生10大無解","別再騙自己","世界盡頭的咖啡館","今天，我想休息一下","我想把這個世界讀給你聽"]],
+  ["self","心靈勵志","Self-help","swirl",["松浦彌太郎寫給凌晨五點的你","張開的手","隨他們去","人生只有兩件事","你的人生，他們六個說了算","擁抱人生10大無解","別再騙自己","世界盡頭的咖啡館","今天，我想休息一下","我想把這個世界讀給你聽"]],
   ["talk","溝通人際","Communication","dango",["說話太","頭腦好的人說話前思考的事","雑談力","雜談力","謝罪的藝術"]],
   ["biz","商業理財","Business & Money","cube",["阿甘投資法","底層邏輯","反脆弱","小狗錢錢","經濟學關鍵字","為什麼我們這樣生活","高效偷懶","你該管理的是能量"]],
   ["learn","學習方法","Learning","square-soft",["費曼學習法","如何閱讀一本書","邏輯思考題"]],
   ["phil","哲學思想","Philosophy","round",["單向街","移動的批判","正是時候讀康德","死亡否認","日本美學"]],
-  ["soc","社會時事","Society","melt",["不能說的真相","共識的終結","旁觀他人的痛苦","好人怎麼會幹壞事","失控的焦慮世代","東京防災","日本中學道德教科書"]],
+  ["soc","社會時事","Society","melt",["歷史的快門","不能說的真相","共識的終結","旁觀他人的痛苦","好人怎麼會幹壞事","失控的焦慮世代","東京防災","日本中學道德教科書"]],
   ["med","醫療保健","Health","drip",["我是寵物送行者","控糖","我想了解身心科","醫生說我可以去死沒關係","每一個告別都珍貴"]],
   ["sci","科普・鑑識","Science","lollipop",["Rewire","法醫"]],
   ["jp","旅遊生活・日本","Travel & Life","icecream",["日本在地零食手帖","東京，謝謝款待","台北早餐大王","昭和感性"]],
